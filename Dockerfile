@@ -16,8 +16,8 @@ RUN pip install -r api/requirements.txt
 COPY src/ src/
 COPY api/ api/
 
-# Run as a non-root user.
-RUN useradd --create-home appuser
+# Run as a non-root user (Hugging Face Spaces expects uid 1000).
+RUN useradd --create-home --uid 1000 appuser
 USER appuser
 
 # Render and most hosts pass the port in $PORT.

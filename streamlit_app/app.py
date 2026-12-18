@@ -52,7 +52,7 @@ with st.sidebar:
     st.header("⚙️ Where does the crew run?")
     mode = st.radio(
         "Backend",
-        ["In this Streamlit app", "Remote API (FastAPI on Render)"],
+        ["In this Streamlit app", "Remote API (FastAPI on Hugging Face)"],
         index=1 if api_url else 0,
         help="Remote API needs API_URL (and API_TOKEN) in the app's Secrets.",
     )
@@ -86,7 +86,7 @@ def run_remote(topic: str) -> dict:
     import requests
 
     headers = {"Authorization": f"Bearer {os.getenv('API_TOKEN', '')}"}
-    # The free Render plan sleeps when idle, so the first call can take about a minute.
+    # Free hosting plans sleep when idle, so the first call can take about a minute.
     r = requests.post(
         f"{api_url}/kickoff", json={"inputs": {"topic": topic}}, headers=headers, timeout=120
     )
