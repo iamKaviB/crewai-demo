@@ -5,6 +5,7 @@ Edit the CONTENT section below, then run again.
 """
 
 import re
+import sys
 from pathlib import Path
 
 from reportlab.lib import colors
@@ -25,7 +26,7 @@ from reportlab.platypus import (
     TableStyle,
 )
 
-OUT = Path(__file__).resolve().parent.parent / "Deploying AI Agents Part 1 - Teaching Script.pdf"
+OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent / "Deploying AI Agents Part 1 - Teaching Script.pdf"
 FONTS = Path("C:/Windows/Fonts")
 
 # ---------------------------------------------------------------- styling
@@ -164,7 +165,8 @@ p("A 75-minute lecture. One CrewAI crew, deployed live twice: first as a Streaml
 table(["", ""], [
     ["Format", "Theory with two live demos, 30 slides"],
     ["Duration", "75 minutes, no break"],
-    ["Project", "`crewai-demo`, github.com/iamKaviB/crewai-demo, `main` branch"],
+    ["Project", "`crewai-demo`, github.com/iamKaviB/crewai-demo: branch `main` is the Streamlit "
+                "app (demo 1), branch `dev` adds the container API (demo 2)"],
     ["Audience", "Students who have built a basic CrewAI crew"],
     ["Live", "Streamlit Community Cloud; Docker on the laptop with a Cloudflare quick tunnel"],
     ["Theory only", "Amazon Bedrock and AgentCore (no AWS account needed today)"],
@@ -195,13 +197,16 @@ table(["Minutes", "Section", "Slides"], [
 
 story.append(Paragraph("Before the lecture (do this the day before)", S["h2"]))
 bullets([
-    "Put `OPENAI_API_KEY=sk-...` in a `.env` file in the project root (it is git-ignored) and run "
-    "the crew once with `crewai run` to confirm the key and quota work.",
+    "Put `OPENAI_API_KEY=sk-...` and `MODEL=openai/gpt-4o-mini` in a `.env` file in the project "
+    "root (it is git-ignored). On `main` the crew's default model is Bedrock, so `MODEL` is "
+    "required. Run the crew once with `crewai run` to confirm the key and quota work.",
     "Deploy once on share.streamlit.io: repo `iamKaviB/crewai-demo`, branch `main`, main file "
     "`streamlit_app/app.py`, Python 3.12, Secrets `OPENAI_API_KEY` and `APP_PASSWORD`. Keep the "
     "URL as your backup.",
-    "Start Docker Desktop and run `docker build -t crewai-api .` once. The layers are cached, so "
-    "the live build takes seconds instead of minutes.",
+    "Deploy a second Streamlit app from branch `dev` (same main file, same Secrets). Slide 21 "
+    "connects this one to the API, so the `main` app stays untouched.",
+    "Run `git checkout dev`, start Docker Desktop and run `docker build -t crewai-api .` once. "
+    "The layers are cached, so the live build takes seconds instead of minutes.",
     "Install the tunnel: `winget install Cloudflare.cloudflared`, then test "
     "`cloudflared tunnel --url http://localhost:8000` once.",
     "Record a 3-minute screen capture of both demos. This is your safety net.",
@@ -246,7 +251,7 @@ say("Our crew, `AgentCrew`, has two agents: a `researcher` who finds the ten mos
     "points about a topic, and a `reporting_analyst` who expands them into a full report. Two "
     "tasks, run in order with `Process.sequential`. The `{topic}` and `{current_year}` "
     "placeholders in the YAML are filled in by one call: `kickoff(inputs=...)`.",
-    "The model comes from the `MODEL` environment variable, default `openai/gpt-4o-mini`. "
+    "The model comes from the `MODEL` environment variable; today we use `openai/gpt-4o-mini`. "
     "Remember that: in production, configuration lives in the environment, not in code.")
 do("Run `crewai run` in the terminal. While it runs, keep talking.")
 say("Notice how long this takes. Notice how many LLM calls are happening. And notice that it "
@@ -327,7 +332,6 @@ code('''
 # streamlit_app/requirements.txt
 crewai==1.14.4
 streamlit
-requests
 
 # .streamlit/secrets.toml   (local only, git-ignored)
 OPENAI_API_KEY = "sk-..."
@@ -395,7 +399,7 @@ table(["Endpoint", "What it does"], [
     ["`GET /status/{id}`", "`RUNNING`, `SUCCESS` with the report and token usage, or `FAILED` with the error."],
 ], [40, 130], bold_first=False)
 slide(18, "00:44", "api/main.py: four production ideas")
-do("Open `api/main.py`. The core is short:")
+do("Switch branches: `git checkout dev`. Open `api/main.py`. The core is short:")
 code('''
 API_TOKEN = os.getenv("API_TOKEN")
 executor = ThreadPoolExecutor(max_workers=MAX_PARALLEL_RUNS)   # caps LLM spend
@@ -452,7 +456,8 @@ note("Why a tunnel and not a cloud host? In 2026 most free container hosts ask f
      "constraint worth telling students. The same image runs unchanged on Render, Cloud Run or ECS. "
      "A quick tunnel's URL changes every run and needs the laptop on, so it's for demos only.")
 slide(21, "00:53", "Streamlit becomes the front end")
-do("In the Streamlit Cloud app: Settings → Secrets, add `API_URL = \"<tunnel-url>\"` and "
+do("Open the second Streamlit app, the one deployed from `dev`. Settings → Secrets, add "
+   "`API_URL = \"<tunnel-url>\"` and "
    "`API_TOKEN = \"demo123\"`. Reboot the app, pick **Remote API** in the sidebar, run a topic. "
    "The `kickoff_id` appears while it polls.")
 say("Now the UI and the runtime are separate layers: Streamlit draws the page, our container runs "

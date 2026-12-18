@@ -1,7 +1,0 @@
-.git
-.venv
-.env
-__pycache__
-*.pyc
-streamlit_app
-report.md
