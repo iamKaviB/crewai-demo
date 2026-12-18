@@ -4,7 +4,8 @@ from crewai import Agent, Crew, LLM, Process, Task
 from crewai.agents.agent_builder.base_agent import BaseAgent
 from crewai.project import CrewBase, agent, crew, task
 
-DEFAULT_MODEL = "bedrock/us.amazon.nova-lite-v1:0"
+# Override with the MODEL env var, e.g. bedrock/us.amazon.nova-lite-v1:0 on AWS AgentCore.
+DEFAULT_MODEL = "openai/gpt-4o-mini"
 
 
 def build_llm() -> LLM:

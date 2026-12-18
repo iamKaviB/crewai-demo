@@ -1,0 +1,18 @@
+# Render Blueprint: Render dashboard -> New -> Blueprint -> pick this repo.
+services:
+  - type: web
+    name: crewai-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: OPENAI_API_KEY
+        sync: false          # Render asks you for the value; it is never stored in git
+      - key: API_TOKEN
+        generateValue: true  # Render creates a random token; copy it from the dashboard
+      - key: MODEL
+        value: openai/gpt-4o-mini
+      - key: MAX_PARALLEL_RUNS
+        value: "2"
